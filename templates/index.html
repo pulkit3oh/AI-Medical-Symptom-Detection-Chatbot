@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>Doctor AI</title>
+
+<style>
+body {
+    margin:0;
+    font-family:'Segoe UI';
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    height:100vh;
+}
+
+body::before{
+    content:"";
+    position:absolute;
+    width:100%;
+    height:100%;
+    background:url("/static/bg.jpg") center/cover no-repeat;
+    filter:blur(4px);
+    z-index:-2;
+}
+
+body::after{
+    content:"";
+    position:absolute;
+    width:100%;
+    height:100%;
+    background:linear-gradient(to right,#1e3a8a,#2563eb);
+    opacity:0.6;
+    z-index:-1;
+}
+
+.card{
+    width:400px;
+    height:600px;
+    background:rgba(255,255,255,0.15);
+    backdrop-filter:blur(15px);
+    border-radius:25px;
+    display:flex;
+    flex-direction:column;
+}
+
+.header{
+    background:#2563eb;
+    color:white;
+    padding:15px;
+    display:flex;
+}
+
+.avatar img{
+    width:50px;
+    height:50px;
+    border-radius:50%;
+}
+
+.chat-box{
+    flex:1;
+    padding:10px;
+    overflow-y:auto;
+}
+
+.message{
+    padding:10px;
+    border-radius:15px;
+    margin:6px 0;
+    max-width:75%;
+}
+
+.user{background:#2563eb;color:white;margin-left:auto;}
+.bot{background:rgba(255,255,255,0.9);}
+
+.chat-img{
+    max-width:180px;
+    border-radius:10px;
+}
+
+.input-box{
+    display:flex;
+    gap:6px;
+    padding:10px;
+}
+
+input{
+    flex:1;
+    padding:8px;
+    border-radius:10px;
+    border:none;
+}
+
+button{
+    border:none;
+    border-radius:10px;
+    padding:8px;
+    background:#2563eb;
+    color:white;
+    cursor:pointer;
+}
+
+.speak-btn{
+    font-size:12px;
+    color:#2563eb;
+    cursor:pointer;
+}
+</style>
+</head>
+
+<body>
+
+<div class="card">
+
+<div class="header">
+    <div class="avatar">
+        <img src="/static/doctor.png"
+        onerror="this.src='https://cdn-icons-png.flaticon.com/512/387/387561.png'">
+    </div>
+    <div style="margin-left:10px;">
+        <b>Doctor AI</b><br>
+        <small>Online</small>
+    </div>
+</div>
+
+<div class="chat-box" id="chatBox">
+{% for msg in chat %}
+<div class="message {{ msg.role }}">
+{{ msg.text | replace('\n','<br>') | safe }}
+
+{% if msg.image %}
+<br>
+<img src="{{ url_for('static', filename=msg.image) }}" class="chat-img">
+{% endif %}
+
+{% if msg.role == 'bot' %}
+<div class="speak-btn" onclick="speak(this)">🔊 Speak</div>
+{% endif %}
+</div>
+{% endfor %}
+</div>
+
+<form method="POST" enctype="multipart/form-data" class="input-box">
+<label for="fileInput">📷</label>
+<input type="file" name="file" id="fileInput" hidden>
+
+<input type="text" name="symptoms" id="userInput" placeholder="Type or speak..." required>
+
+<button type="button" onclick="startVoice()">🎤</button>
+<button type="submit">➤</button>
+</form>
+
+</div>
+
+<script>
+function startVoice(){
+    const rec = new (window.SpeechRecognition || window.webkitSpeechRecognition)();
+    rec.start();
+    rec.onresult = (e)=>{
+        document.getElementById("userInput").value = e.results[0][0].transcript;
+    };
+}
+
+function speak(el){
+    window.speechSynthesis.cancel();
+    let text = el.parentElement.innerText.replace("🔊 Speak","");
+    let speech = new SpeechSynthesisUtterance(text);
+    window.speechSynthesis.speak(speech);
+}
+
+let chatBox=document.getElementById("chatBox");
+chatBox.scrollTop=chatBox.scrollHeight;
+</script>
+
+</body>
+</html>
